@@ -93,7 +93,7 @@ test('运营在 24 小时后核实静态采购，72 小时后关闭剩余并只�
   try {
     const readonly = await other.newPage()
     await signInOperator(readonly, '/ops/orders', 'operator-readonly')
-    await readonly.getByRole('row').filter({ hasText: order.id }).getByRole('button', { name: '核实' }).click()
+    await orderRow(readonly, order.id).getByRole('button', { name: '核实' }).click()
     await expect(readonly.getByRole('dialog').getByRole('button', { name: '保存' })).toBeDisabled()
   } finally {
     await other.close()
