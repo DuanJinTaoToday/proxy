@@ -3,6 +3,10 @@ import { expect } from '@playwright/test'
 // 表单标签可能带必填星号，如「*邮箱」。
 export const field = (page, label) => page.getByRole('textbox', { name: new RegExp(`^\\*?${label}`) })
 
+export function orderRow(page, displayedOrderId) {
+  return page.getByRole('row').filter({ has: page.getByText(displayedOrderId, { exact: true }) })
+}
+
 export async function login(page, route, label, account, locale = 'zh-CN') {
   await page.goto(route)
   await field(page, label).fill(account)
@@ -10,7 +14,6 @@ export async function login(page, route, label, account, locale = 'zh-CN') {
   await page.getByRole('button', { name: locale === 'en' ? 'Sign in' : '登录', exact: true }).click()
 }
 
-// 用种子租户 alpha 从登录页登录，等到进入控制台。
 export async function signInTenant(page, email = 'alpha@example.test') {
   await login(page, '/zh-CN/login', '邮箱', email)
   await expect(page).toHaveURL(/\/console$/)
