@@ -10,7 +10,6 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const elLocale = computed(() => elementLocaleOf(locale.value))
 
-// 标题随路由、入口和语言变化，控制台切换语言不改 URL 也能更新。
 watchEffect(() => {
   document.title = formatDocumentTitle(route, t)
 })

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { field, screenshot, signInOperator } from '../support/console.mjs'
+import { field, orderRow, screenshot, signInOperator } from '../support/console.mjs'
 import { registerEmail } from '../support/mail.mjs'
 
 const pendingPath = '/v1/operations/orders/static-pending'
@@ -28,6 +28,17 @@ function setAge(order, seconds) {
     `UPDATE purchase_orders SET created_at = clock_timestamp() - make_interval(secs => ${seconds}) WHERE id = ${order}`,
   ], { cwd: new URL('../../../', import.meta.url) })
 }
+
+test('订单行定位忽略其他行日期中的订单号子串', async ({ page }) => {
+  await page.setContent(`<table><tbody>
+    <tr><td><span>35</span><time>2026-12-01</time></td><td><button>核实</button></td></tr>
+    <tr><td><span>12</span><time>2026-11-26</time></td><td><button>核实</button></td></tr>
+  </tbody></table>`)
+  const row = orderRow(page, '12')
+  await expect(row).toHaveCount(1)
+  await expect(row).toContainText('2026-11-26')
+  await row.getByRole('button', { name: '核实' }).click()
+})
 
 test('运营在 24 小时后核实静态采购，72 小时后关闭剩余并只退一次', async ({ page, browser, request }, info) => {
   const email = 'tenant-13900009101@example.test'
@@ -65,7 +76,7 @@ test('运营在 24 小时后核实静态采购，72 小时后关闭剩余并只�
   }
   expect(order).toMatchObject({ status: 'pending', delivered_count: '2', locked_minor: '3000' })
   const pending = async headers => (await json(await request.get(pendingPath, { headers }))).purchases ?? []
-  const row = page.getByRole('row').filter({ has: page.getByText(order.id, { exact: true }) })
+  const row = orderRow(page, order.id)
   const resolvePath = `${tenantPath}/orders/${order.id}/static-resolution`
   const closeBody = { close_remaining: true, evidence: '皇冠工单验证：剩余部分仍未确认' }
 
@@ -82,7 +93,7 @@ test('运营在 24 小时后核实静态采购，72 小时后关闭剩余并只�
   try {
     const readonly = await other.newPage()
     await signInOperator(readonly, '/ops/orders', 'operator-readonly')
-    await readonly.getByRole('row').filter({ hasText: order.id }).getByRole('button', { name: '核实' }).click()
+    await orderRow(readonly, order.id).getByRole('button', { name: '核实' }).click()
     await expect(readonly.getByRole('dialog').getByRole('button', { name: '保存' })).toBeDisabled()
   } finally {
     await other.close()
@@ -138,7 +149,7 @@ test('运营在 24 小时后核实静态采购，72 小时后关闭剩余并只�
   await screenshot(page, info, '12b-confirm-close')
   const secondPage = await page.context().newPage()
   await secondPage.goto('/ops/orders')
-  const staleRow = secondPage.getByRole('row').filter({ has: secondPage.getByText(order.id, { exact: true }) })
+  const staleRow = orderRow(secondPage, order.id)
   await expect(staleRow).toContainText('可关闭退款')
   await page.getByRole('button', { name: '确认关闭' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()

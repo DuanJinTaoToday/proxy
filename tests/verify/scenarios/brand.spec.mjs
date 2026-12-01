@@ -84,7 +84,6 @@ test('官网、客户控制台、运营台展示提案 A 和 RocProxy 字标，�
 
   const records = []
 
-  // 1. 官网入口（中英文 + 登录页回跳首页）
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/zh-CN/')
   await expect(page).toHaveURL(/\/zh-CN\/$/)
@@ -133,7 +132,6 @@ test('官网、客户控制台、运营台展示提案 A 和 RocProxy 字标，�
   expect(signUpBox.x + signUpBox.width).toBeLessThanOrEqual(390)
   await page.setViewportSize({ width: 1440, height: 1000 })
 
-  // 2. 客户控制台入口（直接打开 + 侧栏与品牌导航 + 双语标题）
   await signInTenant(page)
   await page.goto('/console')
   await expect(page).toHaveURL(/\/console$/)
@@ -170,7 +168,6 @@ test('官网、客户控制台、运营台展示提案 A 和 RocProxy 字标，�
   await (await verifyHeaderBrand(page)).brandLink.click()
   await expect(page).toHaveURL(/\/zh-CN\/$/)
 
-  // 3. 运营台入口（直接打开未登录态 + 登录后直接打开 + 侧栏与品牌导航 + 双语标题）
   await page.goto('/ops')
   await expect(page).toHaveURL(/\/ops\/login\?redirect=/)
   await expect(page).toHaveTitle('运营登录 · 运营控制台 · RocProxy')

@@ -73,13 +73,11 @@ export function useOpsStaticExchanges() {
   const canWrite = computed(() => hasOperatorPermission('manage_billing'))
   const operatorUsername = computed(() => currentOperator.value?.username ?? '')
 
-  // Tenant search and selection
   const searchQuery = ref('')
   const searchStatus = ref<TenantSearchStatus>('idle')
   const searchError = shallowRef<unknown>()
   const selectedTenant = shallowRef<SelectedOpsTenant>()
 
-  // Queue state
   const filterQueueByTenant = ref(false)
   const queueItems = shallowRef<OperatorStaticIpExchange[]>([])
   const queueNextCursor = ref<string>()
@@ -88,13 +86,11 @@ export function useOpsStaticExchanges() {
   const queueError = shallowRef<unknown>()
   const queueLoaded = ref(false)
 
-  // Selected tenant quota state
   const quota = shallowRef<OperatorStaticIpExchangeQuota>()
   const quotaLoading = ref(false)
   const quotaError = shallowRef<unknown>()
   const quotaLoaded = ref(false)
 
-  // Selected tenant history state
   const historyItems = shallowRef<OperatorStaticIpExchange[]>([])
   const historyNextCursor = ref<string>()
   const historyLoading = ref(false)
@@ -102,7 +98,6 @@ export function useOpsStaticExchanges() {
   const historyError = shallowRef<unknown>()
   const historyLoaded = ref(false)
 
-  // Selected tenant audit state
   const auditEntries = shallowRef<OperatorStaticIpExchangeAuditEntry[]>([])
   const auditNextBeforeId = ref<string>()
   const auditLoading = ref(false)
@@ -110,10 +105,8 @@ export function useOpsStaticExchanges() {
   const auditError = shallowRef<unknown>()
   const auditLoaded = ref(false)
 
-  // Persisted unconfirmed write intents for the selected tenant
   const pendingIntents = shallowRef<PendingExchangeIntent[]>([])
 
-  // Independent abort controllers and monotonic sequence numbers
   let searchController: AbortController | undefined
   let profileController: AbortController | undefined
   let queueController: AbortController | undefined

@@ -1,6 +1,5 @@
 import { request } from './client'
 
-// 对应控制面推广分享与运营推广资格管理接口。
 export type PromotionStatus = 'active' | 'paused'
 
 export interface TenantInvite {

@@ -26,7 +26,6 @@ func TestServer(t *testing.T) {
 	srv := NewServer(
 		Logger(logger),
 		WithContext(context.Background()),
-		//WithRedisLock(redis.Options{}, "test"),
 	)
 	if _, err := srv.AddCronTask(
 		WithTaskFunc(doWork1),
@@ -44,16 +43,6 @@ func TestServer(t *testing.T) {
 	); err != nil {
 		t.Fatal(err)
 	}
-	//srv.AddCronTask(
-	//	WithTaskFunc(TroubleMaker),
-	//	WithRunSpec("*/10 * * * * *"),
-	//	WithTaskName("TroubleMaker"),
-	//)
-	//srv.AddCronTask(
-	//	WithTaskFunc(PanicMaker),
-	//	WithRunSpec("@every 3s"),
-	//	WithTaskName("PanicMaker"),
-	//)
 	if _, err := srv.AddCronTask(
 		WithTaskFunc(TimeoutMaker),
 		WithRunSpec("@every 10s"),
@@ -66,7 +55,6 @@ func TestServer(t *testing.T) {
 	if err := srv.Start(ctx); err != nil {
 		t.Fatal(err)
 	}
-	// 起一个goroutine，分批停止定时任务
 	go func() {
 		time.Sleep(3 * time.Second)
 		logger.InfoContext(ctx, "remove doWork1")
@@ -103,14 +91,11 @@ func PanicMaker(ctx context.Context) error {
 	panic("OH!! Fuck PanicMaker")
 }
 
-// 睡眠大于ctx超时时间的定时任务测试
 func TimeoutMaker(ctx context.Context) error {
-	// 模拟一个耗时操作
 	sleepDuration := 5 * time.Second
 	slog.InfoContext(ctx, "Task started", "sleep", sleepDuration)
 	time.Sleep(sleepDuration)
 
-	// 检查上下文是否已超时
 	select {
 	case <-ctx.Done():
 		slog.InfoContext(ctx, "Task aborted due to timeout")

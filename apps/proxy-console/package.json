@@ -6,6 +6,7 @@
     "dev": "vite",
     "typecheck": "vue-tsc --noEmit",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "lint:source": "node scripts/lint-source.mjs",
     "build": "npm run typecheck && npm run check:i18n && vite build",
     "preview": "vite preview"
   },
