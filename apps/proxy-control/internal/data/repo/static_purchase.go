@@ -229,12 +229,8 @@ func (r *WalletRepository) PurchaseStatic(ctx context.Context, tenant string, p 
 	if err != nil {
 		return wallet.Order{}, err
 	}
-	previous, exists, err := walletReplay(r.db.WithContext(ctx), tenant, p.Key, fingerprint)
-	if err != nil {
-		return wallet.Order{}, err
-	}
-	if exists {
-		return r.Order(ctx, tenant, previous.OrderID)
+	if order, exists, err := r.replayOrder(ctx, tenant, p.Key, fingerprint); exists || err != nil {
+		return order, err
 	}
 
 	var quote staticQuoteToken
@@ -247,12 +243,8 @@ func (r *WalletRepository) PurchaseStatic(ctx context.Context, tenant string, p 
 		command, err = r.staticPurchaseCommand(ctx, tenant, p, quote)
 	}
 	if err != nil {
-		previous, exists, replayErr := walletReplay(r.db.WithContext(ctx), tenant, p.Key, fingerprint)
-		if replayErr != nil {
-			return wallet.Order{}, replayErr
-		}
-		if exists {
-			return r.Order(ctx, tenant, previous.OrderID)
+		if order, exists, replayErr := r.replayOrder(ctx, tenant, p.Key, fingerprint); exists || replayErr != nil {
+			return order, replayErr
 		}
 		return wallet.Order{}, err
 	}

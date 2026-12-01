@@ -185,6 +185,15 @@ func walletFingerprint(request any) (string, error) {
 	return hex.EncodeToString(hash[:]), nil
 }
 
+func (r *WalletRepository) replayOrder(ctx context.Context, tenant, key, fingerprint string) (wallet.Order, bool, error) {
+	previous, exists, err := walletReplay(r.db.WithContext(ctx), tenant, key, fingerprint)
+	if err != nil || !exists {
+		return wallet.Order{}, false, err
+	}
+	order, err := r.Order(ctx, tenant, previous.OrderID)
+	return order, true, err
+}
+
 func walletReplay(db *gorm.DB, tenant, key, fingerprint string) (wallet.Entry, bool, error) {
 	var previous struct {
 		wallet.Entry
