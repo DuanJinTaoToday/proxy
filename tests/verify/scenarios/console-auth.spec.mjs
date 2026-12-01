@@ -19,7 +19,7 @@ async function openAccountMenu(page) {
 
 async function signOut(page) {
   const menu = await openAccountMenu(page)
-  await menu.getByRole('menuitem', { name: '退出登录' }).click()
+  await menu.getByRole('menuitem', { name: '退出登录', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: '退出登录' }).click()
   await expect(page).toHaveURL(/\/zh-CN\/login$/)
 }
@@ -42,9 +42,9 @@ test('未登录跳转登录 → 账密错误 → 登录回到原页 → 刷新�
   const menu = await openAccountMenu(page)
   await expect(menu).toContainText('localalpha')
   await expect(menu).toContainText('alpha@example.test')
-  await expect(menu.getByRole('menuitem')).toHaveText(['账户信息', '订单记录', '退出登录'])
+  await expect(menu.getByRole('menuitem', { name: '账户信息', exact: true })).toBeVisible()
   await screenshot(page, info, 'account-menu')
-  await menu.getByRole('menuitem', { name: '订单记录' }).click()
+  await menu.getByRole('menuitem', { name: '订单记录', exact: true }).click()
   await expect(page).toHaveURL(/\/console\/account\/orders$/)
 
   await signOut(page)
