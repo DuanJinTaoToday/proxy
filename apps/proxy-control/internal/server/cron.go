@@ -57,7 +57,6 @@ func (s *cronServerImpl) Notify(value config.Value) {
 	}
 }
 
-// addCronTask 从配置文件中读取添加定时任务
 func (s *cronServerImpl) addCronTask() error {
 	value := reflect.ValueOf(s.service)
 	for _, cronTask := range s.cronTaskCfg {

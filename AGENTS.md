@@ -16,6 +16,10 @@
 
 收到“实现 Issue”或 `implement` 请求时，统一由 `implement` 按 [Issue 实现与交付](docs/standards/proxy-development-conventions.md#issue-实现与交付) 负责接票、实现、评审和交付。pstack 技能按需用于具体步骤。交付前主动运行项目级 [verify](.agents/skills/verify/SKILL.md)，逐条取得验收证据后再报完成。
 
+### 源码检查
+
+修改 Go、控制台源码或 Playwright 场景后，按[源码 Lint](docs/standards/proxy-development-conventions.md#源码-lint)运行 `make lint-source` 并修复报错。评审新增注释时，优先用命名、提取代码和测试表达实现意图。
+
 ### Issue tracker
 
 Issues are tracked in `DuanJinTaoToday/proxy` on GitHub. See `docs/agents/issue-tracker.md`.

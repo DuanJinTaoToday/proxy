@@ -184,7 +184,6 @@ function handleMutationCompleted() {
       show-icon
     />
 
-    <!-- Tenant search & selection -->
     <ElCard shadow="never" class="exchange-card">
       <div class="section-header">
         <div>
@@ -251,7 +250,6 @@ function handleMutationCompleted() {
       </div>
     </ElCard>
 
-    <!-- Global / filtered anomaly queue -->
     <ElCard shadow="never" class="exchange-card">
       <div class="section-header">
         <div>
@@ -306,7 +304,6 @@ function handleMutationCompleted() {
       </div>
     </ElCard>
 
-    <!-- Selected tenant workspace -->
     <template v-if="selectedTenant">
       <ElAlert
         v-if="pendingIntents.length > 0"
@@ -331,7 +328,6 @@ function handleMutationCompleted() {
         </ul>
       </ElAlert>
 
-      <!-- Quota card -->
       <ElCard shadow="never" class="exchange-card">
         <div class="section-header">
           <div>
@@ -385,7 +381,6 @@ function handleMutationCompleted() {
         </div>
       </ElCard>
 
-      <!-- Tenant exchange history -->
       <ElCard shadow="never" class="exchange-card">
         <div class="section-header">
           <div>
@@ -436,7 +431,6 @@ function handleMutationCompleted() {
         </div>
       </ElCard>
 
-      <!-- Tenant audit log -->
       <ElCard shadow="never" class="exchange-card">
         <div class="section-header">
           <div>

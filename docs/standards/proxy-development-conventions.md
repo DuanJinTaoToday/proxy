@@ -210,6 +210,17 @@ Issue 正文维护当前交付范围、验收条件和依赖。影响范围、�
 - 改动计量、回放或租户权限时，同一个 PR 提供能验证对应行为的自动化用例。用固定时间和 Recorder 样本验证直接取 Recorder 增量字段并用累计值校验、跨午夜归属和失败连接不计量，按改动补充重发与租户隔离用例。
 - 控制面的 PostgreSQL 集成用例使用 `PROXY_CONTROL_TEST_DSN` 指定有 schema 创建权限的本地数据库。网关的真实 GOST 认证、采集和子进程退出用例使用 `PROXY_GOST_TEST_BINARY` 指定 GOST v3.3.3 可执行文件的绝对路径。悟空和跨机器场景见[历史验收索引](../features/proxy-phase-one/proxy-phase-one-development.md)。
 
+#### 源码 Lint
+
+首次运行前执行 `npm --prefix apps/proxy-console ci`。从仓库根目录执行 `make lint-source`。
+
+| 规则 | 检查与修法 |
+| --- | --- |
+| `exact-order-row` | 在 Playwright 场景中用 `orderRow(page, displayedOrderId)` 或精确订单号元素定位行。整行子串匹配可能选中日期或其他字段。 |
+| `no-logic-walkthrough` | Go、JavaScript、TypeScript 和 Vue 模板及脚本中的编号式实现说明由 Lint 拦截。用命名、提取代码或命名测试表达实现步骤。 |
+
+评审检查 Lint 无法判断的自由文本。保留编译指令、公开接口契约和可核对的外部约束。工具跳过 Go 生成代码和 `prototypes/`。
+
 ### 网关构建、打包与发布
 
 `proxy-gateway` 使用一个网关版本，每个目标平台发布一个整包。原版 `gost` 和自研 `proxy-gateway` 随同一个包交付。部署时启动 `proxy-gateway`，由它启动和管理 `gost` 子进程。

@@ -22,6 +22,11 @@ init:
 	go install github.com/pressly/goose/v3/cmd/goose@$(GOOSE_VERSION)
 	go install github.com/google/wire/cmd/wire@$(WIRE_VERSION)
 
+.PHONY: lint-source
+lint-source:
+	go run ./build/lintcomments
+	npm --prefix apps/proxy-console run lint:source
+
 TEST_COMPOSE := docker compose -f deploy/test/compose.yaml
 
 .PHONY: test-env

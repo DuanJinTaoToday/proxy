@@ -34,7 +34,6 @@ const failure = ref('')
 const registeredOnly = ref(false)
 const fieldErrors = reactive({ email: '', verificationCode: '', password: '', inviteCode: '' })
 
-// 在认证页面之间切换时带上回跳地址。
 const authPage = (page: string) => ({ path: `/${locale.value}/${page}`, query: redirectQuery(route.query.redirect) })
 const otherPage = computed(() => authPage(isRegister.value ? 'login' : 'register'))
 
