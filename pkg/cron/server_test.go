@@ -2,7 +2,6 @@ package cron
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -81,14 +80,6 @@ func doWork1(ctx context.Context) error {
 func doWork2(ctx context.Context) error {
 	slog.InfoContext(ctx, "doWork2", "spec", "@every 3s")
 	return nil
-}
-
-func TroubleMaker(ctx context.Context) error {
-	return errors.New("OH!! Fuck TroubleMaker")
-}
-
-func PanicMaker(ctx context.Context) error {
-	panic("OH!! Fuck PanicMaker")
 }
 
 func TimeoutMaker(ctx context.Context) error {

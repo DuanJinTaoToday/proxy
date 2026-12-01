@@ -214,12 +214,8 @@ func (r *WalletRepository) RenewStatic(ctx context.Context, tenant string, p wal
 	if err != nil {
 		return wallet.Order{}, err
 	}
-	previous, exists, err := walletReplay(r.db.WithContext(ctx), tenant, p.Key, fingerprint)
-	if err != nil {
-		return wallet.Order{}, err
-	}
-	if exists {
-		return r.Order(ctx, tenant, previous.OrderID)
+	if order, exists, err := r.replayOrder(ctx, tenant, p.Key, fingerprint); exists || err != nil {
+		return order, err
 	}
 	confirmed, err := r.confirmRenewalQuote(tenant, p)
 	if err != nil {
@@ -234,12 +230,8 @@ func (r *WalletRepository) RenewStatic(ctx context.Context, tenant string, p wal
 		}
 	}
 	if err != nil {
-		previous, exists, replayErr := walletReplay(r.db.WithContext(ctx), tenant, p.Key, fingerprint)
-		if replayErr != nil {
-			return wallet.Order{}, replayErr
-		}
-		if exists {
-			return r.Order(ctx, tenant, previous.OrderID)
+		if order, exists, replayErr := r.replayOrder(ctx, tenant, p.Key, fingerprint); exists || replayErr != nil {
+			return order, replayErr
 		}
 		return wallet.Order{}, err
 	}
